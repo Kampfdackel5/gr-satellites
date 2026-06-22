@@ -111,7 +111,7 @@ The following values of (n,k,d) are supported:
 Expects an np.array() as bits and modifies it in place
 returns True if decode is successful
 """
-    b = np.packbits(bits)
+    b = np.packbits(bits).astype(int)
     p = (b[0] << 7) | (b[1] >> 1)
     syndromes = [compute_syndrome(p, j) for j in range(d - 1)]
     if not any(syndromes):
