@@ -35,7 +35,6 @@ class snet_deframer(gr.basic_block):
         msg = pmt.cdr(msg_pmt)
         if not pmt.is_u8vector(msg):
             print('[ERROR] Received invalid message type. Expected u8vector')
-            return
         bits = np.array(pmt.u8vector_elements(msg))
 
         ltu = bits[:210].reshape((15, 14)).transpose()
@@ -45,7 +44,6 @@ class snet_deframer(gr.basic_block):
             # Decode failure
             if self.verbose:
                 print('BCH decode failure')
-            return
 
         ltu = np.fliplr(ltu[:, -5:]).ravel()
         hdr = LTUFrameHeader.parse(np.packbits(ltu))
@@ -76,7 +74,6 @@ class snet_deframer(gr.basic_block):
         if crc != hdr.CRC5:
             if self.verbose:
                 print('CRC5 fail')
-            return
 
         if self.verbose:
             print(hdr)
@@ -100,7 +97,6 @@ class snet_deframer(gr.basic_block):
         else:
             if self.verbose:
                 print('Invalid AiTypeSrc')
-            return
 
         if uncoded:
             pdu_bytes = bits[210:210+hdr.PduLength*8]
@@ -128,7 +124,6 @@ class snet_deframer(gr.basic_block):
                     # Decode failure
                     if self.verbose:
                         print('BCH decode failure')
-                    return
 
                 if bch_d:
                     blocks.append(block[:, -data_bits_per_codeword:].ravel())
@@ -162,7 +157,6 @@ class snet_deframer(gr.basic_block):
         if crc != hdr.CRC13:
             if self.verbose:
                 print('CRC13 fail')
-            return
 
         pdu = np.packbits(pdu_bytes)
         pdu_tags = pmt.make_dict()
